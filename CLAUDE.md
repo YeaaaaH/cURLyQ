@@ -19,6 +19,7 @@ Read `docs/architecture.md` before changing the send flow, persisted data shapes
 - Frontend-only dev server: `npm run dev`
 - Rust check: `cargo check` (run from `src-tauri/`)
 - Rust unit tests: `cargo test` (run from `src-tauri/`). No frontend test framework yet.
+- All CI gates locally: `node .claude/skills/verify/scripts/check.mjs --all`. The `pre-push` git hook (`.githooks/pre-push`) runs it on every push; `npm install` enables the hook.
 
 ## Workflow
 

@@ -10,6 +10,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The frontend and rust jobs are mirrored locally by .claude/skills/verify/scripts/check.mjs; keep both in sync.
 jobs:
   frontend:
     name: Frontend checks
