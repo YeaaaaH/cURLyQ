@@ -149,6 +149,11 @@ Design decisions made during brainstorming:
   reordering, and collection-run sequencing all living in `src/lib` with
   real logic worth pinning down. Add vitest, start with the variable
   resolver (highest-risk, most self-contained).
+- Dev-tooling advisories: `npm audit` reports 26 (3 critical, 13 high) as of
+  2026-12-19, all dev-only (none reachable from `src/` imports). Move `shadcn`
+  (a CLI) from `dependencies` to `devDependencies`, update `vite`, and run
+  `npm audit fix`, so the deps-audit report starts near zero and new findings
+  stand out.
 - No ESLint config at all; CI's "frontend" job is just `tsc && vite build`.
 - Rust side: only 2 tests, both on `Collection` serde tagging. `send_request`
   and the save/load JSON paths have no coverage.
