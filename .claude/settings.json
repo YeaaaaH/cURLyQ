@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-git.mjs\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Branch and uncommitted changes:'; git -C \"$CLAUDE_PROJECT_DIR\" status --short --branch; echo 'Commits not yet on origin/master:'; git -C \"$CLAUDE_PROJECT_DIR\" log --oneline origin/master..HEAD"
+          }
+        ]
+      }
+    ]
+  }
+}

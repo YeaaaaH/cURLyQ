@@ -14,7 +14,10 @@ and attaches all of them to a **draft** GitHub Release — nothing goes live
 until you publish it by hand.
 
 There's no auto-versioning: the workflow just builds whatever version is
-checked out at the tag. To cut a release:
+checked out at the tag. To cut a release (the `/release` skill automates these steps):
+
+0. Run the dependency audit (see [Dependency audit](#dependency-audit)) and
+   stop if it reports a blocking finding.
 
 1. Bump `version` in three places, kept in sync manually:
    - `src-tauri/tauri.conf.json` (`version`)
@@ -30,6 +33,17 @@ checked out at the tag. To cut a release:
 5. Once all four are done, open the draft release under **Releases**,
    confirm all the expected installers are attached, write/edit the release
    notes, and hit **Publish release**.
+
+## Dependency audit
+
+Every release first runs `node .claude/skills/deps-audit/scripts/audit.mjs --record`.
+High/critical advisories in npm packages that ship in the app, and any RustSec
+vulnerability, block the release. Dev-only and moderate findings are only reported.
+Semver-compatible updates land in a separate refresh PR before a release, never
+in the version-bump commit. The script updates this line, which is committed with
+the bump:
+
+Last dependency audit: 2026-12-19 · blocking: 11 · non-blocking: 45 · last refresh: never
 
 ## Known limitations (acceptable for now)
 

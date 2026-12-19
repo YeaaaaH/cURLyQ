@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Personal Claude Code notes for this repo
+CLAUDE.local.md
