@@ -43,7 +43,7 @@ Semver-compatible updates land in a separate refresh PR before a release, never
 in the version-bump commit. The script updates this line, which is committed with
 the bump:
 
-Last dependency audit: 2026-12-19 · blocking: 11 · non-blocking: 45 · last refresh: never
+Last dependency audit: 2026-12-19 · blocking: 0 · non-blocking: 3 · last refresh: 2026-12-19
 
 ## Known limitations (acceptable for now)
 
