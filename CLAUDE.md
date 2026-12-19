@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-cURLyQ is a desktop HTTP client (send HTTP requests with headers/params/body, view responses) — a Postman alternative, inspired by it — built as a learning project. See `project_specs.md` for the shipped MVP scope; `.tasks/plan.md` is the live backlog for everything since (continuous improvement, no fixed scope boundary).
+cURLyQ is a desktop HTTP client (send HTTP requests with headers/params/body, view responses) — a Postman alternative, inspired by it — built as a learning project. See `project_specs.md` for the shipped MVP scope; the backlog for everything since lives in GitHub Issues (continuous improvement, no fixed scope boundary).
 
 ## Stack
 
@@ -23,10 +23,12 @@ Read `docs/architecture.md` before changing the send flow, persisted data shapes
 
 ## Workflow
 
-Implement one plan item, then stop and wait for review before starting the next. Do several in one pass only when asked to.
+Work happens in two kinds of session:
 
-Once a plan item is committed, suggest starting a new session (or `/clear`) for the next one. State carries over through commits, `.tasks/plan.md` and memory, not the conversation.
+- **Task session**: `/solve <issue#>` takes one issue from investigation to PR. It doesn't read or edit the rest of the backlog.
+- **Planning session**: `/analyse <topic | #N | backlog>` investigates and ends in new or reshaped GitHub issues, never code.
 
+Do one issue per session unless asked for more. Once it's committed, suggest starting a new session (or `/clear`) for the next one. State carries over through commits, issues and memory, not the conversation.
 Send command output that can run past ~100 lines (`npm audit`, `cargo update --dry-run`, full test or build logs) to a temp file, then print a summary or the relevant lines, not the raw output.
 
 When introducing a new Rust or JS/TS concept (syntax, pattern, library, tool) for the first time, briefly explain what it is and why it's used here — this project is explicitly for learning, not just shipping. That explanation goes in the chat reply, not in a code comment.
@@ -35,7 +37,7 @@ When introducing a new Rust or JS/TS concept (syntax, pattern, library, tool) fo
 
 Code should explain itself through naming and structure. Comment only a non-obvious *why* — a workaround, a library quirk, a constraint the code can't express — in 1–2 lines.
 
-- No history ("previously", "an earlier version", "used to") — git and `.tasks/done.md` have it.
+- No history ("previously", "an earlier version", "used to") — git and PR descriptions have it.
 - No restating what the code or a function name already says.
 - No flow/architecture descriptions — those live in `docs/architecture.md`.
 - Follow these rules even where existing comments are longer; don't match their length.

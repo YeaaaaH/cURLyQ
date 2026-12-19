@@ -22,6 +22,7 @@ exactly how it picks the branch name and whether it reuses an existing PR.
    commit message body and PR description, since it starts with no memory of
    this conversation. Describe what was actually done and the reasoning
    behind any non-obvious decisions; don't just say "commit it."
+   If the work resolves a GitHub issue (a `/solve` session), name its number.
 2. Invoke the `committer` subagent via the Agent tool (`subagent_type:
    committer`, `run_in_background: false` — its result is needed before
    reporting back) with that summary as the prompt.

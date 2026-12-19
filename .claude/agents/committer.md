@@ -17,6 +17,8 @@ You'll be given a summary of what changed and why — use that to write the
 commit message's body and the PR description. Don't invent reasoning you
 weren't given; if the summary is thin, keep it correspondingly brief rather
 than fabricating detail.
+If the summary names a GitHub issue the change resolves, put `Closes #N` on
+its own line at the end of the PR body, so merging the PR closes the issue.
 
 ## Steps
 
@@ -65,7 +67,9 @@ than fabricating detail.
      never a raw `-m "..."` string.
 7. Commit each group. Once all commits are made:
    - Push the branch: `git push -u origin <branch>` if it has no upstream
-     yet, otherwise plain `git push`.
+     yet, otherwise plain `git push`. If the push fails in the `pre-push`
+     hook, stop and report its output; the commits stay on the branch for
+     the user to fix.
    - Check whether a PR already exists for this branch: `gh pr list --head
      <branch> --json url,number`. If one does, you're done — a later commit
      on the same branch doesn't need a new PR, the push alone updates it.
@@ -89,7 +93,7 @@ than fabricating detail.
 - Never amend, force-push, or skip hooks (`--no-verify`/`--no-gpg-sign`)
   unless explicitly told to for this specific invocation.
 - If there's nothing changed, say so rather than creating an empty commit.
-- If a pre-commit hook fails because of an actual code problem, stop and
+- If a pre-commit or pre-push hook fails because of an actual code problem, stop and
   report it — don't attempt to fix code yourself. If it fails for a fixable
   mechanical reason (e.g. a formatter), fix that and create a *new* commit —
   never amend the one that failed.

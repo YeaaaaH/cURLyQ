@@ -10,9 +10,9 @@ A desktop HTTP client for sending requests and inspecting responses — a Postma
 
 ## MVP (shipped)
 
-The original scoped MVP is done: request builder (method/URL/headers/params/body), send + response viewer, persisted tabs, environment variables, collections, Postman-compatible import/export. See `.tasks/done.md` for the full build history.
+The original scoped MVP is done: request builder (method/URL/headers/params/body), send + response viewer, persisted tabs, environment variables, collections, Postman-compatible import/export. Git history and merged PRs hold the full build history.
 
-Development past this point is continuous improvement, not a walled-off "v2" — there's no fixed scope boundary anymore. `.tasks/plan.md` is the live backlog; nothing there is "out of scope," just not yet prioritized (e.g. built-in auth helpers, request history).
+Development past this point is continuous improvement, not a walled-off "v2" — there's no fixed scope boundary anymore. GitHub Issues hold the live backlog; nothing there is "out of scope," just not yet prioritized (e.g. built-in auth helpers, request history).
 
 ## Workflow
 

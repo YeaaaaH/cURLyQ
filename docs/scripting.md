@@ -152,7 +152,7 @@ still leaves `token` set, even though the script never actually completes.
 
 ## Not supported (yet)
 
-Deliberately out of scope for now — see `.tasks/plan.md`:
+Deliberately out of scope for now — see the open GitHub issues:
 
 - `ctx.variables.*` alias, mutating the URL or HTTP method from a script
 - `ctx.sendRequest` (issuing an HTTP call from inside a script)
