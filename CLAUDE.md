@@ -25,6 +25,10 @@ Read `docs/architecture.md` before changing the send flow, persisted data shapes
 
 Implement one plan item, then stop and wait for review before starting the next. Do several in one pass only when asked to.
 
+Once a plan item is committed, suggest starting a new session (or `/clear`) for the next one. State carries over through commits, `.tasks/plan.md` and memory, not the conversation.
+
+Send command output that can run past ~100 lines (`npm audit`, `cargo update --dry-run`, full test or build logs) to a temp file, then print a summary or the relevant lines, not the raw output.
+
 When introducing a new Rust or JS/TS concept (syntax, pattern, library, tool) for the first time, briefly explain what it is and why it's used here — this project is explicitly for learning, not just shipping. That explanation goes in the chat reply, not in a code comment.
 
 ## Code comments

@@ -31,6 +31,39 @@ key leaves your machine," not "a feature is missing."
   and run them — that's the point an untrusted script could reach
   `ctx.environment`.
 
+## Dependencies & tooling
+
+Follow-ups from applying the Claude in Action practices (PR #15). Ordered by
+priority; the first item blocks the next release.
+
+- Dependency refresh PR — clears the 11 RustSec vulnerabilities the first
+  `deps-audit` run found in shipped crates (`rustls` x4, `rustls-webpki`, `h2`,
+  `serde_json` x3, `url`, `cookie`), all patched within current ranges. Use the
+  skill's refresh mode: `cargo update` + `npm update`, check Tauri pairs,
+  `verify --all`, manual test (HTTPS requests, scripts, import/export), then
+  `audit.mjs --record --refreshed`. Done when `docs/releasing.md` shows
+  `blocking: 0`. Do the dev-tooling advisory cleanup (Testing & CI) right after.
+- Commit the hook tests. The 38 `guard-git` cases and the `check.mjs` /
+  `audit.mjs` scenarios from PR #15 only ran ad hoc; turn them into
+  `node --test` files next to the scripts and add a CI step, so a later hook
+  change can't reopen a fail-open path. Add a case for PowerShell backtick
+  escapes, which `guard-git`'s tokenizer doesn't handle yet.
+- Vite warns the bundle is one large chunk (likely CodeMirror). Code-split it
+  to drop the warning and speed up startup. Low priority.
+- Drop the `committer` agent's own `npx tsc --noEmit` step: its push already
+  runs the full gates through the `pre-push` hook.
+
+Keep in sync when touching them: the gates in `.claude/skills/verify/scripts/check.mjs`
+with `.github/workflows/ci.yml` (a vitest gate goes in both), and `TAURI_PAIRS`
+in `.claude/skills/deps-audit/scripts/audit.mjs` with the Tauri plugins in use.
+
+Parked, revisit only if the situation changes:
+
+- Stop hook running `check.mjs` — only if long unattended auto-mode runs become
+  common; it must block with `{"decision": "block"}` JSON, not exit 2.
+- Agent SDK–powered feature inside cURLyQ (e.g. "explain this response" or a
+  test-script helper) — a product idea, not tooling.
+
 ## Workflows (flows)
 
 Mid-term goal. Postman-inspired but deliberately lighter: a visual chain of
