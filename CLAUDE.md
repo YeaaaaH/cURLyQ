@@ -29,6 +29,7 @@ Work happens in two kinds of session:
 - **Planning session**: `/analyse <topic | #N | backlog>` investigates and ends in new or reshaped GitHub issues, never code.
 
 Do one issue per session unless asked for more. Once it's committed, suggest starting a new session (or `/clear`) for the next one. State carries over through commits, issues and memory, not the conversation.
+
 Send command output that can run past ~100 lines (`npm audit`, `cargo update --dry-run`, full test or build logs) to a temp file, then print a summary or the relevant lines, not the raw output.
 
 When introducing a new Rust or JS/TS concept (syntax, pattern, library, tool) for the first time, briefly explain what it is and why it's used here — this project is explicitly for learning, not just shipping. That explanation goes in the chat reply, not in a code comment.
