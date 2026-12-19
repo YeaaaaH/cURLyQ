@@ -64,7 +64,7 @@ match the branch+PR convention without checking with the user first.
      mechanical version-only change, and no `Co-Authored-By`/AI attribution
      trailer.
    - `git tag vX.Y.Z`
-   - `git push && git push origin vX.Y.Z`
+   - `git push && git push origin vX.Y.Z` (the `guard-git` hook allows this push to `master` only while HEAD is a single `Bump version to X.Y.Z` commit ahead of `origin/master`, so keep that subject exact)
 
 7. **Report back**: the Actions run URL
    (`https://github.com/YeaaaaH/cURLyQ/actions`), and remind the user this

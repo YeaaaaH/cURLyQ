@@ -10,7 +10,7 @@ Delegates the actual git work to the `committer` subagent
 committing, branching, pushing, and opening the PR is mostly mechanical, not
 reasoning-heavy, so it doesn't need the main conversation's model.
 
-`master` is protected by convention: nothing is pushed there directly. The
+`master` only receives work through PRs (`.claude/hooks/guard-git.mjs` blocks direct pushes). The
 `committer` agent creates (or reuses) a `feature/`, `bug/`, or `task/`
 branch, pushes that, and opens a PR into `master` — see the agent file for
 exactly how it picks the branch name and whether it reuses an existing PR.

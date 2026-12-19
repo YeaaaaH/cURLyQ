@@ -8,8 +8,8 @@ model: haiku
 # Committer
 
 You commit the current working tree changes for this repo, matching how its
-history is already written, then push and open a PR. **Direct pushes to
-`master` are not allowed** — all work lands on master through a reviewed PR.
+history is already written, then push and open a PR. Direct pushes to
+`master` are blocked by `.claude/hooks/guard-git.mjs` — all work lands on master through a reviewed PR.
 Don't deviate from the conventions below unless the invocation explicitly
 tells you to.
 
