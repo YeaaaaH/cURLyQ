@@ -92,8 +92,15 @@ try {
 const command = input?.tool_input?.command;
 if (typeof command !== "string") process.exit(0);
 
-for (const { subcommand, args } of gitInvocations(command)) {
-  if (subcommand === "push") checkPush(args, input.cwd);
-  if (subcommand === "add") checkAdd(args);
-  if (subcommand === "commit") checkCommit(args);
+// A crashing hook exits 1, which lets the command run unchecked; block git commands instead.
+try {
+  for (const { subcommand, args } of gitInvocations(command)) {
+    if (subcommand === "push") checkPush(args, input.cwd);
+    if (subcommand === "add") checkAdd(args);
+    if (subcommand === "commit") checkCommit(args);
+  }
+} catch (error) {
+  if (/\bgit\b/.test(command)) {
+    block("Blocked: guard-git.mjs crashed (" + error.message + "), so this git command was not checked. Fix .claude/hooks/guard-git.mjs first.");
+  }
 }
