@@ -40,4 +40,6 @@ Code should explain itself through naming and structure. Comment only a non-obvi
 
 A PreToolUse hook (`.claude/hooks/guard-git.mjs`) blocks pushes to `master` (except the `/release` version-bump commit), force-pushes, `--no-verify`, and `git add -A`/`.`. Use the `commit` skill (`/commit`) for everything else: it delegates to the `committer` subagent (`.claude/agents/committer.md`), which commits onto a `feature/`/`bug`/`task` branch, pushes it, and opens a PR into `master`. `.github/workflows/ci.yml` runs frontend build, `cargo fmt`/`clippy`/`test`, and a per-OS `cargo check` on every PR and push to `master`.
 
+Before opening a PR, run `/code-review` on the branch; fix or dismiss each finding.
+
 Cutting a release uses the `release` skill (`/release`) instead — see `docs/releasing.md`. That's the one flow that still commits and pushes straight to `master`, since a version bump isn't code under review and the release tag needs to point at a commit on `master` anyway.
