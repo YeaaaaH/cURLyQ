@@ -13,9 +13,10 @@ const TAURI_PAIRS = [
   ["@tauri-apps/plugin-opener", "tauri-plugin-opener"],
 ];
 
-function run(cmd, dir) {
+// JSON is read from stdout only: npm and cargo print warnings to stderr that would break parsing.
+function run(cmd, dir, { withStderr = false } = {}) {
   const result = spawnSync(cmd, { cwd: join(root, dir), shell: true, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  return (result.stdout || "") + (result.stderr || "");
+  return (result.stdout || "") + (withStderr ? result.stderr || "" : "");
 }
 
 function parseJson(text) {
@@ -74,7 +75,8 @@ function shippedPackages(tree) {
 
 function npmFindings(shipped) {
   const report = parseJson(run("npm audit --json", "."));
-  return Object.values(report?.vulnerabilities || {}).map((v) => ({
+  if (!report?.vulnerabilities) return null;
+  return Object.values(report.vulnerabilities).map((v) => ({
     name: v.name,
     severity: v.severity,
     shipped: shipped.has(v.name),
@@ -102,7 +104,7 @@ function cargoAudit() {
 
 function pendingUpdates() {
   const outdated = Object.entries(parseJson(run("npm outdated --json", ".")) || {});
-  const locking = run("cargo update --dry-run", "src-tauri").match(/Locking ([0-9]+) packages/);
+  const locking = run("cargo update --dry-run", "src-tauri", { withStderr: true }).match(/Locking ([0-9]+) packages/);
   return {
     npmInRange: outdated.filter(([, v]) => v.current !== v.wanted).length,
     npmMajors: outdated.filter(([, v]) => v.wanted !== v.latest).map(([name, v]) => name + " " + v.current + " -> " + v.latest),
@@ -126,18 +128,19 @@ const today = new Date().toISOString().slice(0, 10);
 const recordText = readFileSync(RECORD_FILE, "utf8");
 const refreshed = args.includes("--refreshed") ? today : (recordText.match(/last refresh: ([0-9-]+|never)/) || [])[1] || "never";
 
-const tree = parseJson(run("npm ls --all --json", ".")) || {};
-const npm = npmFindings(shippedPackages(tree));
+const tree = parseJson(run("npm ls --all --json", "."));
+const npm = tree?.dependencies ? npmFindings(shippedPackages(tree)) : null;
 const cargo = cargoAudit();
 const updates = pendingUpdates();
-const mismatches = tauriMismatches(tree);
+const mismatches = tauriMismatches(tree || {});
 
-const npmBlocking = npm.filter((f) => f.shipped && !f.inherited && BLOCKING_NPM_SEVERITIES.has(f.severity));
-const npmOther = npm.filter((f) => !npmBlocking.includes(f));
+const npmBlocking = (npm || []).filter((f) => f.shipped && !f.inherited && BLOCKING_NPM_SEVERITIES.has(f.severity));
+const npmOther = (npm || []).filter((f) => !npmBlocking.includes(f));
 const blocking = [
   ...npmBlocking.map((f) => "npm   " + f.name + " " + f.severity + " (" + f.fix + ")"),
   ...(cargo.vulnerabilities || []).map((v) => "rust  " + v.id + " " + v.crate + ": " + v.title + " (patched: " + v.patched + ")"),
   ...(cargo.error ? ["rust  advisories not checked: " + cargo.error] : []),
+  ...(npm ? [] : ["npm   advisories not checked: npm audit or npm ls returned no readable JSON"]),
 ];
 const refreshAge = refreshed === "never" ? Infinity : Math.round((Date.parse(today) - Date.parse(refreshed)) / 86400000);
 

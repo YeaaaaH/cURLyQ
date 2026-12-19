@@ -5,6 +5,7 @@ import { join } from "node:path";
 const ZERO_SHA = /^0+$/;
 const FRONTEND_PATH = /^(src\/|public\/|index\.html$|package(-lock)?\.json$|tsconfig[^/]*\.json$|vite\.config\.)/;
 const RUST_PATH = /^src-tauri\//;
+const EVERY_PATH = "*";
 
 // Mirrors the frontend and rust jobs in .github/workflows/ci.yml; keep both in sync.
 const GATES = [
@@ -43,8 +44,10 @@ function changedInPush(stdin) {
   return nonEmptyLines(stdin).flatMap((line) => {
     const [, localSha, , remoteSha] = line.trim().split(/\s+/);
     if (!localSha || ZERO_SHA.test(localSha)) return [];
-    const base = ZERO_SHA.test(remoteSha) ? git(["merge-base", localSha, "origin/master"]) : remoteSha;
-    return base ? nonEmptyLines(git(["diff", "--name-only", base, localSha])) : [];
+    // An unfetched remote tip can't be diffed against; fall back to origin/master, or run every gate.
+    const remoteKnown = !ZERO_SHA.test(remoteSha) && spawnSync("git", ["cat-file", "-e", remoteSha + "^{commit}"], { cwd: root }).status === 0;
+    const base = remoteKnown ? remoteSha : git(["merge-base", localSha, "origin/master"]);
+    return base ? nonEmptyLines(git(["diff", "--name-only", base, localSha])) : [EVERY_PATH];
   });
 }
 
@@ -53,9 +56,10 @@ const runAll = args.includes("--all");
 const prePush = args.includes("--pre-push");
 const changed = runAll ? [] : prePush ? changedInPush(readFileSync(0, "utf8")) : changedInWorkingTree();
 
+const everything = runAll || changed.includes(EVERY_PATH);
 const areas = new Set();
-if (runAll || changed.some((path) => FRONTEND_PATH.test(path))) areas.add("frontend");
-if (runAll || changed.some((path) => RUST_PATH.test(path))) areas.add("rust");
+if (everything || changed.some((path) => FRONTEND_PATH.test(path))) areas.add("frontend");
+if (everything || changed.some((path) => RUST_PATH.test(path))) areas.add("rust");
 
 if (prePush && areas.size && git(["status", "--porcelain", "--untracked-files=no"])) {
   console.log("warning: gates check the files on disk, so uncommitted changes are included, not just the pushed commits");
