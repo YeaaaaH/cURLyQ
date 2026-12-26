@@ -104,7 +104,7 @@ function cargoAudit() {
 
 function pendingUpdates() {
   const outdated = Object.entries(parseJson(run("npm outdated --json", ".")) || {});
-  const locking = run("cargo update --dry-run", "src-tauri", { withStderr: true }).match(/Locking ([0-9]+) packages/);
+  const locking = run("cargo update --dry-run", "src-tauri", { withStderr: true }).match(/Locking ([0-9]+) packages?/);
   return {
     npmInRange: outdated.filter(([, v]) => v.current !== v.wanted).length,
     npmMajors: outdated.filter(([, v]) => v.wanted !== v.latest).map(([name, v]) => name + " " + v.current + " -> " + v.latest),

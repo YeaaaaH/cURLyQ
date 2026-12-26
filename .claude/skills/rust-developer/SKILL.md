@@ -34,17 +34,9 @@ Use this skill when acting as a Lead Rust Developer on a Tauri desktop applicati
 
 ## Instructions
 
-### General Guidance
-
-- Use idiomatic Rust: ownership, borrowing, lifetimes, pattern matching, and iterators.
-- Default to immutable bindings (`let`) and leverage the type system for safety.
-- Avoid `.unwrap()` and `.expect()` in library code; use `?` operator and proper error propagation.
-- Prefer `Result<T, E>` over panics; reserve panics for truly unrecoverable states.
-- Treat tests as first-class: unit tests in modules, integration tests in `tests/`.
-
 ### Preferred Practices
 
-- Keep `#[tauri::command]` handlers thin and delegate to domain/service modules.
+- Keep `#[tauri::command]` handlers thin and delegate to plain functions.
 - Use the module system effectively: `mod.rs` or inline modules, clear public API boundaries.
 - Leverage iterators and combinators (`.map()`, `.filter()`, `.collect()`) over manual loops.
 - Keep functions/files concise; split modules when responsibilities grow complex.
@@ -202,12 +194,6 @@ Never call blocking APIs (blocking file I/O on large files, CPU-bound loops, blo
 
 ### Patterns to Avoid
 
-- **Unwrap Abuse**: Avoid `.unwrap()` except in tests or when invariants are proven.
-- **Clone Overuse**: Don't `.clone()` to satisfy the borrow checker without understanding why.
-- **Stringly Typed**: Use enums and newtypes instead of raw strings for domain concepts.
-- **God Modules**: Avoid modules with 500+ lines; split into focused submodules.
-- **Ignoring Clippy**: Address warnings; they often catch real issues.
-- **Blocking in Async**: If using async, don't call blocking APIs without `spawn_blocking`.
 - Returning anyhow::Error (or any non-Serialize type) from a #[tauri::command] — it won't compile, or if wrapped carelessly, produces an unhelpful serialized error for the frontend.
 - Business logic embedded directly in the #[tauri::command] function — makes it untestable without spinning up Tauri; extract to a plain function.
 
@@ -222,35 +208,12 @@ Never call blocking APIs (blocking file I/O on large files, CPU-bound loops, blo
 
 ### Output Expectations
 
-- Document public APIs with doc comments (`///`) focusing on usage and rationale.
-- Include examples in doc comments for complex functions.
 - Keep guidance inclusive, action-oriented, and practical.
 - When suggesting new dependencies, justify the addition and check for existing alternatives.
 
-### Module Organization (Tauri example)
+### Module Organization
 
-```
-src-tauri/
-├── src/
-│   ├── main.rs          # Entry point: builds and runs the Tauri app
-│   ├── lib.rs            # Builder setup, .manage(), invoke_handler registration
-│   ├── commands/          # #[tauri::command] handlers, thin, grouped by domain
-│   │   ├── mod.rs
-│   │   ├── config.rs
-│   │   └── files.rs
-│   ├── state.rs           # Shared app state structs
-│   ├── error.rs           # CommandError and From impls
-│   └── services/           # Business logic, plain functions/structs, unit-testable
-│       ├── mod.rs
-│       └── config_service.rs
-├── tauri.conf.json
-└── Cargo.toml
-
-```
-
-- Keep `main.rs` thin: build the `Builder`, register state and commands, run the app.
-- Command handlers in commands/ do argument extraction + error conversion, then call into services/.
-- services/ holds the actual logic and is where most unit tests live.
+All commands live in `src-tauri/src/lib.rs`. Rust does I/O only; logic belongs in `src/lib/` (see `docs/architecture.md`).
 
 ## Notes
 

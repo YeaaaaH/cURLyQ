@@ -67,8 +67,8 @@ changes.
 - Predict what behavior should change after the fix.
 - If a test framework exists for the affected area, consider writing a failing
   regression test first (TDD-style) that demonstrates both the bug and the fix.
-  (Note: cURLyQ has no test framework set up yet, per `CLAUDE.md` — this step will
-  often be skipped here until one exists; don't block on it.)
+  (Rust: add a test in `src-tauri/src/lib.rs`, run by `cargo test`. The frontend has
+  no test framework yet, so skip this step there.)
 - Make the smallest possible change that addresses the root cause, not a workaround
   for the symptom.
 - One logical change at a time — otherwise it's impossible to tell which change
