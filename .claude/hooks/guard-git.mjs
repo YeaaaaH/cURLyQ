@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const RELEASE_SUBJECT = /^Bump version to [0-9]+\.[0-9]+\.[0-9]+$/;
@@ -149,6 +149,8 @@ function gitInvocations(text, cwd, depth = 0) {
       if (words[i] === "-C") {
         dir = resolve(dir || ".", words[i + 1] || "");
         i += 2;
+      } else if (["--git-dir", "--work-tree", "--namespace"].includes(words[i])) {
+        i += 2;
       } else if (words[i] === "-c") {
         configs.push(words[i + 1] || "");
         i += 2;
@@ -168,9 +170,28 @@ function parseRefspec(spec, cwd) {
   return { force, source, destination: name === "HEAD" ? currentBranch(cwd) : name };
 }
 
-function checkPush(args, { cwd, configs }) {
-  if (configs.some((c) => /^(push|remote|branch)\./i.test(c))) {
-    block("Blocked: git -c push./remote./branch. override on a push. Push without it so the target branch is explicit.");
+function canReachMaster(destination) {
+  if (destination === "") return true;
+  const pattern = destination.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
+  return ["master", "refs/heads/master"].some((ref) => new RegExp("^" + pattern + "$").test(ref));
+}
+
+const workTree = (cwd) => git(["rev-parse", "--show-toplevel"], cwd) || resolve(cwd || ".");
+
+// `git checkout` also restores files, which leaves the branch alone.
+function switchesBranch({ subcommand, args, cwd }) {
+  if (subcommand === "switch") return true;
+  if (subcommand !== "checkout") return false;
+  const separator = args.indexOf("--");
+  if (separator !== -1 && separator < args.length - 1) return false;
+  const target = args.find((a) => !a.startsWith("-"));
+  const isFile = target !== undefined && existsSync(resolve(cwd || ".", target));
+  return !isFile || git(["rev-parse", "--verify", "--quiet", target], cwd) !== "";
+}
+
+function checkPush(args, { cwd, configs }, afterSwitch) {
+  if (configs.some((c) => /^((push|remote|branch)\.|core\.hookspath)/i.test(c))) {
+    block("Blocked: git -c push./remote./branch./core.hooksPath override on a push. Push without it.");
   }
   const positional = [];
   for (let i = 0; i < args.length; i++) {
@@ -178,6 +199,11 @@ function checkPush(args, { cwd, configs }) {
     else if (!args[i].startsWith("-")) positional.push(args[i]);
   }
   const refspecs = positional.slice(1).map((spec) => parseRefspec(spec, cwd));
+  // The hook runs before the command, so it can't see which branch a switch in the same command lands on.
+  const namesBranch = refspecs.length > 0 && !positional.slice(1).some((spec) => /(^\+?|:)(HEAD|@)$/.test(spec));
+  if (afterSwitch && !namesBranch) {
+    block("Blocked: a branch switch and a push without a branch name in one command. Run the push as its own command.");
+  }
   const forceFlag = args.some((a) => a === "--force" || a.startsWith("--force-with-lease") || isShortFlagWith(a, "f"));
   if (forceFlag || refspecs.some((r) => r.force)) {
     block("Blocked: force-push. Push a new commit on top instead.");
@@ -185,15 +211,15 @@ function checkPush(args, { cwd, configs }) {
   if (args.includes("--no-verify")) {
     block("Blocked: --no-verify. Fix what the git hook reports and push again.");
   }
-  if (args.includes("--all") || args.includes("--mirror")) {
-    block("Blocked: git push --all/--mirror. Push the one branch by name: git push -u origin <branch>.");
+  if (args.includes("--all") || args.includes("--branches") || args.includes("--mirror")) {
+    block("Blocked: git push --all/--branches/--mirror. Push the one branch by name: git push -u origin <branch>.");
   }
   const branch = currentBranch(cwd);
   const deleting = args.includes("--delete") || args.includes("-d");
   let releasable = !deleting && branch === "master";
   let targetsMaster;
   if (refspecs.length) {
-    const toMaster = refspecs.filter((r) => r.destination === "master");
+    const toMaster = refspecs.filter((r) => canReachMaster(r.destination));
     targetsMaster = toMaster.length > 0;
     releasable = releasable && toMaster.every((r) => RELEASE_SOURCES.has(r.source));
   } else {
@@ -209,7 +235,7 @@ function checkPush(args, { cwd, configs }) {
 }
 
 function checkAdd(args) {
-  if (args.some((a) => a === "." || a === "--all" || a === ":/" || a === "*" || isShortFlagWith(a, "A"))) {
+  if (args.some((a) => /^\.\/?$/.test(a) || a === "--all" || a === ":/" || a === "*" || isShortFlagWith(a, "A"))) {
     block("Blocked: bulk staging (git add -A / --all / .). Stage files by name: git add <file> <file>...");
   }
 }
@@ -242,8 +268,10 @@ if (typeof command !== "string") process.exit(0);
 
 // A crashing hook exits 1, which lets the command run unchecked; block git commands instead.
 try {
+  const switchedTrees = new Set();
   for (const call of gitInvocations(command, input.cwd)) {
-    if (call.subcommand === "push") checkPush(call.args, call);
+    if (switchesBranch(call)) switchedTrees.add(workTree(call.cwd));
+    if (call.subcommand === "push") checkPush(call.args, call, switchedTrees.has(workTree(call.cwd)));
     if (call.subcommand === "add") checkAdd(call.args);
     if (call.subcommand === "commit") checkCommit(call.args);
   }

@@ -246,7 +246,8 @@ Commands: `send_request`, `save_tabs`/`load_tabs`,
 
 ## Checks
 
-CI (`.github/workflows/ci.yml`) runs `npm run build` (includes `tsc`),
+CI (`.github/workflows/ci.yml`) runs the `guard-git` hook tests
+(`.claude/hooks/guard-git.test.mjs`), `npm run build` (includes `tsc`),
 `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, and a per-OS
 `cargo check`. There are no frontend tests.
 
