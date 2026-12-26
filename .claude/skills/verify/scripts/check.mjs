@@ -5,10 +5,12 @@ import { join } from "node:path";
 const ZERO_SHA = /^0+$/;
 const FRONTEND_PATH = /^(src\/|public\/|index\.html$|package(-lock)?\.json$|tsconfig[^/]*\.json$|vite\.config\.)/;
 const RUST_PATH = /^src-tauri\//;
+const HOOKS_PATH = /^\.claude\/hooks\//;
 const EVERY_PATH = "*";
 
-// Mirrors the frontend and rust jobs in .github/workflows/ci.yml; keep both in sync.
+// Mirrors the hooks, frontend and rust jobs in .github/workflows/ci.yml; keep both in sync.
 const GATES = [
+  { area: "hooks", name: "guard-git tests", cmd: "node --test .claude/hooks/guard-git.test.mjs", dir: "." },
   { area: "frontend", name: "npm run build", cmd: "npm run build", dir: "." },
   { area: "rust", name: "cargo fmt --check", cmd: "cargo fmt --check", dir: "src-tauri" },
   { area: "rust", name: "cargo clippy", cmd: "cargo clippy --all-targets --all-features -- -D warnings", dir: "src-tauri" },
@@ -58,6 +60,7 @@ const changed = runAll ? [] : prePush ? changedInPush(readFileSync(0, "utf8")) :
 
 const everything = runAll || changed.includes(EVERY_PATH);
 const areas = new Set();
+if (everything || changed.some((path) => HOOKS_PATH.test(path))) areas.add("hooks");
 if (everything || changed.some((path) => FRONTEND_PATH.test(path))) areas.add("frontend");
 if (everything || changed.some((path) => RUST_PATH.test(path))) areas.add("rust");
 
@@ -82,7 +85,7 @@ for (const gate of GATES) {
   const output = nonEmptyLines((result.stdout || "") + (result.stderr || ""));
   if (result.status === 0) {
     console.log("PASS  " + gate.name + " (" + seconds + "s)");
-    const evidence = output.filter((line) => /^(test result:|Finished |.*built in [0-9.]+m?s)/.test(line.trim()));
+    const evidence = output.filter((line) => /^(test result:|Finished |. pass [0-9]+$|.*built in [0-9.]+m?s)/.test(line.trim()));
     for (const line of evidence.length ? evidence : output.slice(-1)) console.log("      " + line.trim());
   } else {
     failed = true;
@@ -91,5 +94,5 @@ for (const gate of GATES) {
   }
 }
 
-if (!areas.size) console.log("nothing to verify: no frontend or Rust changes");
+if (!areas.size) console.log("nothing to verify: no hook, frontend or Rust changes");
 process.exit(failed ? 1 : 0);

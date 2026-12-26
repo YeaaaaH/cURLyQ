@@ -1,15 +1,15 @@
 # Cutting a release
 
 There are two workflows: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
-runs on every PR and push to `master` — frontend build, `cargo fmt`/`clippy`/
+runs on every PR and push to `master` — `guard-git` hook tests, frontend build, `cargo fmt`/`clippy`/
 `cargo test`, and a `cargo check` per platform to catch OS-specific breakage
 early — and [`.github/workflows/release.yml`](../.github/workflows/release.yml)
 does the actual release build. This doc is about the latter.
 
 Release builds are produced by [`.github/workflows/release.yml`](../.github/workflows/release.yml),
 which runs on GitHub Actions whenever a `v*.*.*` tag is pushed. It builds
-the app for Windows (`.msi`), macOS (`.dmg`, both Apple Silicon and Intel),
-and Linux (`.AppImage`/`.deb`) via [`tauri-action`](https://github.com/tauri-apps/tauri-action),
+the app for Windows (`.msi`/`-setup.exe`), macOS (`.dmg`, both Apple Silicon and Intel),
+and Linux (`.AppImage`/`.deb`/`.rpm`) via [`tauri-action`](https://github.com/tauri-apps/tauri-action),
 and attaches all of them to a **draft** GitHub Release — nothing goes live
 until you publish it by hand.
 
@@ -26,7 +26,7 @@ checked out at the tag. To cut a release (the `/release` skill automates these s
    - `src-tauri/Cargo.toml` (`[package].version`, then `cargo check` to sync
      `Cargo.lock`)
 2. Commit the bump (e.g. `git commit -am "Bump version to 0.2.0"`).
-3. Tag it and push both: `git tag v0.2.0 && git push && git push --tags`.
+3. Tag it and push both: `git tag v0.2.0 && git push && git push origin v0.2.0`.
 4. Watch the **Actions** tab on GitHub — the `Release` workflow runs four
    platform builds in parallel, each uploading its installer to the same
    draft release as it finishes.
