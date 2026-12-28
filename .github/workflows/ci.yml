@@ -77,13 +77,11 @@ jobs:
       matrix:
         include:
           - platform: ubuntu-22.04
-            target: ''
           - platform: windows-latest
-            target: ''
+          # Both architectures share one job: GitHub often has no second macOS runner free.
           - platform: macos-latest
-            target: aarch64-apple-darwin
-          - platform: macos-latest
-            target: x86_64-apple-darwin
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+            check-args: --target aarch64-apple-darwin --target x86_64-apple-darwin
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -97,7 +95,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.targets }}
 
       - uses: swatinem/rust-cache@v2
         with:
@@ -108,4 +106,4 @@ jobs:
       # tag is pushed. release.yml already does the real installer builds.
       - name: cargo check
         working-directory: src-tauri
-        run: cargo check --all-features ${{ matrix.target != '' && format('--target {0}', matrix.target) || '' }}
+        run: cargo check --all-features ${{ matrix.check-args }}
