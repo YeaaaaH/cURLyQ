@@ -49,6 +49,7 @@ describe("on a feature branch", () => {
     "git push origin master",
     "git push origin HEAD:master",
     "git push origin HEAD:refs/heads/master",
+    "git push origin HEAD:heads/master",
     "git push origin :master",
     "git push -f",
     "git push --force-with-lease",
@@ -103,6 +104,8 @@ describe("on master", () => {
   it("blocks an ordinary commit", () => {
     commit("Add a feature");
     assert.equal(check("git push"), 2);
+    assert.equal(check("git push origin @"), 2);
+    assert.equal(check("git push origin heads/master"), 2);
     git("reset", "-q", "--hard", "origin/master");
   });
   it("allows a single release bump and its tag", () => {
