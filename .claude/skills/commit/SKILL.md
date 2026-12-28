@@ -24,8 +24,9 @@ exactly how it picks the branch name and whether it reuses an existing PR.
    behind any non-obvious decisions; don't just say "commit it."
    If the work resolves a GitHub issue (a `/solve` session), name its number.
 2. Invoke the `committer` subagent via the Agent tool (`subagent_type:
-   committer`, `run_in_background: false` — its result is needed before
-   reporting back) with that summary as the prompt.
+   committer`) with that summary as the prompt. It runs in the background and
+   switches branches in this working tree: don't edit files or run Git until
+   its completion notice arrives.
 3. Relay its result (pushed commit hash(es) + subject line, and the PR URL)
    to the user.
 
