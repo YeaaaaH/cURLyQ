@@ -78,8 +78,8 @@ jobs:
         include:
           - platform: ubuntu-22.04
           - platform: windows-latest
-          # Both architectures share one job: GitHub often has no second macOS runner free.
-          - platform: macos-latest
+          # One Intel job checks both architectures: GitHub is short of arm64 macOS runners.
+          - platform: macos-26-intel
             targets: aarch64-apple-darwin,x86_64-apple-darwin
             check-args: --target aarch64-apple-darwin --target x86_64-apple-darwin
 
