@@ -166,8 +166,8 @@ function parseRefspec(spec, cwd) {
   const force = spec.startsWith("+");
   const bare = force ? spec.slice(1) : spec;
   const [source, destination] = bare.includes(":") ? bare.split(":", 2) : [bare, bare];
-  const name = destination.replace(/^refs\/heads\//, "");
-  return { force, source, destination: name === "HEAD" ? currentBranch(cwd) : name };
+  const name = destination.replace(/^(refs\/)?heads\//, "");
+  return { force, source, destination: name === "HEAD" || name === "@" ? currentBranch(cwd) : name };
 }
 
 function canReachMaster(destination) {
